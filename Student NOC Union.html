@@ -1,0 +1,466 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Student NOC Union</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a large 3D stage showing the whole island, zone buttons under it that fly the camera to each ring, then a card about the selected zone and a grid of how the Union stays self-reliant. */
+:root{
+  --bg:#eef3f2; --fg:#14262b; --muted:#4d6268; --line:#c9d6d6; --card:#ffffff; --accent:#0f6b73; --sky:#cfe8f2;
+  --z-hill:#e8c566; --z-houses:#f0a98b; --z-commercial:#8fb4f2; --z-industry:#aab3ba; --z-forest:#6fbf8a; --z-beach:#f3e2b0; --z-all:#bfe0e6;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1a1e; --fg:#e8f0ef; --muted:#9db3b8; --line:#26393e; --card:#142428; --accent:#6fd0d8; --sky:#123740;
+  --z-hill:#8a6a14; --z-houses:#a8553a; --z-commercial:#2f5aa8; --z-industry:#4a5560; --z-forest:#1f6b44; --z-beach:#8a7340; --z-all:#1d5663; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1a1e; --fg:#e8f0ef; --muted:#9db3b8; --line:#26393e; --card:#142428; --accent:#6fd0d8; --sky:#123740;
+  --z-hill:#8a6a14; --z-houses:#a8553a; --z-commercial:#2f5aa8; --z-industry:#4a5560; --z-forest:#1f6b44; --z-beach:#8a7340; --z-all:#1d5663; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--display);font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--muted);max-width:62ch;margin:0}
+.king{display:inline-flex;gap:10px;align-items:center;margin-top:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);width:fit-content;max-width:100%}
+.king b{font-family:var(--display)}
+.stage{position:relative;height:clamp(420px,70vh,700px);border-radius:20px;overflow:hidden;background:var(--sky);border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pin{position:absolute;left:0;top:0;transform:translate(-999px,-999px);font:600 12px var(--body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap;cursor:pointer;will-change:transform;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pin:focus-visible{outline:3px solid var(--accent)}
+@media (max-width:720px){.pin{display:none}}
+.hint{position:absolute;left:12px;bottom:12px;font-size:12px;color:#fff;background:rgba(10,30,40,.6);padding:5px 10px;border-radius:999px;pointer-events:none}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--fg)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;display:block;border:1px solid var(--line)}
+.chip[aria-pressed="true"]{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
+.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sp{flex:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 32px;min-width:0}
+@media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font-family:var(--display);font-size:28px;margin:4px 0 8px;line-height:1.1}
+.tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.panel p{margin:0}
+.swatch{height:6px;border-radius:3px;margin-bottom:12px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-content:start}
+dt{color:var(--muted);font-size:13px}
+dd{margin:0;font-weight:500;min-width:0}
+h3{font-family:var(--display);font-size:20px;margin:0}
+.self{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.need{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:4px}
+.need b{font-family:var(--display)}
+.need span{color:var(--muted);font-size:13.5px}
+.need em{font-style:normal;font-size:12px;font-weight:600;color:var(--accent)}
+.note{color:var(--muted);font-size:13px;margin:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">A self-reliant island nation</div>
+    <h1>Student NOC Union</h1>
+    <p class="sub">An island country that grows its food, makes its power and builds its goods on its own shores. Drag to look around the island, then pick a zone to fly there.</p>
+    <div class="king"><span>👑</span><span><b>King Sukhraj Singh</b> · ruler of the Union</span></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="msg" id="loading">Building the island…</div>
+    <div class="hint">Drag to rotate · scroll or pinch to zoom</div>
+  </div>
+
+  <div class="tools" id="tools"></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <section class="self">
+    <h3>How the Union stands on its own</h3>
+    <div class="needs" id="needs"></div>
+    <p class="note">This is an imagined country. Names, numbers and places are part of the world being built and can be changed.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+var ZONES=[
+ {id:'all',name:'Whole island',tag:'Overview',color:'--z-all',q:0,
+  text:'The Student NOC Union is a round island. The palace stands on the hill at the centre. Around it, in rings, are the citizens’ houses, the commercial area, the industries, the forest and the beach, with open sea beyond.',
+  facts:[['Ruler','King Sukhraj Singh'],['Shape','Round island, 5 rings'],['Citizens','About 12,000'],['Trade','Self-reliant, sells surplus abroad']]},
+ {id:'hill',name:'Palace Hill',tag:'Centre · highest point',color:'--z-hill',q:0,dist:38,ht:24,
+  text:'The royal palace of King Sukhraj Singh crowns the tallest hill, with a view of the whole island. The Union council hall and the main water tower stand beside it, and four roads run down to every other zone.',
+  facts:[['Home to','Palace, council hall, water tower'],['Height','About 180 m above sea level'],['Residents','The King, council and guards'],['Rule','Open court every Sunday']]},
+ {id:'houses',name:'Citizens’ Houses',tag:'Ring 1 · around the hill',color:'--z-houses',q:33,dist:30,ht:20,
+  text:'Homes of every citizen circle the hill, so each family lives close to the palace. Each street has a garden, a school, a clinic and a solar panel on every roof.',
+  facts:[['Home to','Houses, schools, clinics, gardens'],['Citizens','About 12,000'],['Power','Rooftop solar on every home'],['Travel','Walk or cycle to the market']]},
+ {id:'commercial',name:'Commercial Area',tag:'Ring 2 · market belt',color:'--z-commercial',q:52,dist:30,ht:22,
+  text:'Shops, a grain market, banks, offices and a student trade centre. Goods from the farms, factories and fishing boats are sold here, and the Union’s own currency is issued here.',
+  facts:[['Home to','Markets, bank, offices, trade centre'],['Open','Every day, sunrise to 9 pm'],['Currency','The Union token'],['Trade','Citizens first, then abroad']]},
+ {id:'industry',name:'Industries',tag:'Ring 3 · workshops',color:'--z-industry',q:69,dist:30,ht:22,
+  text:'Factories for tools, cloth, medicine, machines and food processing. Heavy work sits well away from the houses, and clean energy keeps the air clear.',
+  facts:[['Makes','Tools, cloth, medicine, machines'],['Energy','Solar, wind and tidal power'],['Workers','Trained at the student institute'],['Waste','Recycled inside the zone']]},
+ {id:'forest',name:'Forest',tag:'Ring 4 · green belt',color:'--z-forest',q:84,dist:26,ht:18,
+  text:'A protected forest that cleans the air, shelters wildlife and provides timber and medicinal plants. It also acts as a wall against storms blowing in from the sea.',
+  facts:[['Gives','Timber, herbs, fresh air'],['Rule','Cut one tree, plant three'],['Wildlife','Deer, peacocks, many birds'],['Guarded by','Forest wardens']]},
+ {id:'beach',name:'Beach',tag:'Ring 5 · the shoreline',color:'--z-beach',q:97,dist:26,ht:13,
+  text:'The outer edge of the island. Fishing boats and a small port sit on the sand beside salt pans, a lighthouse and wind turbines. Coast watch towers look over the horizon.',
+  facts:[['Home to','Port, boats, lighthouse, salt pans'],['Gives','Fish, salt, sea trade, wind power'],['Visitors','Welcome by day, guided'],['Defence','Coast watch']]}
+];
+var NEEDS=[
+ ['Food','Farms in the green belt and fish from the coast feed everyone.','Forest · Beach'],
+ ['Water','Rain is stored in the hill reservoir and sent downhill by gravity.','Palace Hill'],
+ ['Energy','Solar roofs, wind turbines on the shore and tidal power.','Houses · Industries · Beach'],
+ ['Goods','Factories make tools, cloth, medicine and machines for home use.','Industries'],
+ ['Learning','Schools and the student institute train citizens in every trade.','Citizens’ Houses'],
+ ['Money','The Union token is issued at the market and trade is run by the Union.','Commercial Area']
+];
+
+/* ---------- page UI ---------- */
+var tools=document.getElementById('tools'),panel=document.getElementById('panel'),stage=document.getElementById('stage');
+var fly=function(){};
+function select(id){
+  var z=ZONES.filter(function(q){return q.id===id})[0];
+  document.querySelectorAll('.chip[data-z]').forEach(function(c){c.setAttribute('aria-pressed',c.dataset.z===id)});
+  var f=z.facts.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('');
+  panel.innerHTML='<div><div class="swatch" style="background:var('+z.color+')"></div><div class="tag">'+z.tag+'</div><h2>'+z.name+'</h2><p>'+z.text+'</p></div><dl>'+f+'</dl>';
+}
+ZONES.forEach(function(z){
+  var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.z=z.id;
+  b.innerHTML='<i style="background:var('+z.color+')"></i>'+z.name;
+  b.addEventListener('click',function(){select(z.id);fly(z.id)});tools.appendChild(b);
+});
+var sp=document.createElement('span');sp.className='sp';tools.appendChild(sp);
+var spin=document.createElement('button');spin.type='button';spin.className='chip';spin.id='spin';spin.textContent='Auto-rotate';spin.setAttribute('aria-pressed','true');tools.appendChild(spin);
+var needsEl=document.getElementById('needs');
+NEEDS.forEach(function(n){var d=document.createElement('div');d.className='need';d.innerHTML='<b>'+n[0]+'</b><span>'+n[1]+'</span><em>'+n[2]+'</em>';needsEl.appendChild(d)});
+select('all');
+
+/* ---------- 3D world ---------- */
+try{
+var TAU=Math.PI*2,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var small=window.innerWidth<700;
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(2026);
+function wob(th){return 1+0.05*Math.sin(3*th+0.6)+0.035*Math.sin(5*th+2.0)+0.02*Math.sin(9*th)}
+function toQ(x,z){return Math.sqrt(x*x+z*z)/wob(Math.atan2(z,x))}
+function toXZ(q,th){var r=q*wob(th);return [r*Math.cos(th),r*Math.sin(th)]}
+function sm(a,b,x){var t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+var PTS=[[0,24],[11,24],[28,9],[44,5.2],[60,3.6],[76,2.6],[90,1.7],[98,0.3],[104,-1.8],[125,-9],[220,-14]];
+function profile(q){
+  for(var i=0;i<PTS.length-1;i++){var a=PTS[i],b=PTS[i+1];
+    if(q<=b[0]){var t=(q-a[0])/(b[0]-a[0]);t=t*t*(3-2*t);return a[1]+(b[1]-a[1])*t}}
+  return PTS[PTS.length-1][1];
+}
+function heightAt(x,z){
+  var q=toQ(x,z),h=profile(q);
+  var f=q<60?0.1:q<76?0.14:q<92?0.9:0.25; f*=sm(11,17,q);
+  var n=Math.sin(x*.21+1)*Math.cos(z*.17)*.45+Math.sin(x*.07+z*.09)*.55;
+  return h+n*f;
+}
+function nearRoad(x,z,w){return Math.min(Math.abs(x),Math.abs(z))<w}
+
+var stageEl=stage;
+var renderer=new THREE.WebGLRenderer({antialias:!small,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=!small;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stageEl.insertBefore(renderer.domElement,stageEl.firstChild);
+var scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xcfe8f2,230,560);
+var camera=new THREE.PerspectiveCamera(45,1,1,2200);
+
+/* sky dome */
+(function(){
+  var g=new THREE.SphereGeometry(1000,24,16),col=[],c=new THREE.Color(),top=new THREE.Color(0x4f9fdc),hor=new THREE.Color(0xcfe8f2);
+  var p=g.attributes.position;
+  for(var i=0;i<p.count;i++){var t=Math.max(0,p.getY(i)/1000);c.copy(hor).lerp(top,Math.pow(t,.6));col.push(c.r,c.g,c.b)}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false})));
+})();
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xcfe6ff,0x6b7a50,0.8));
+var sun=new THREE.DirectionalLight(0xfff1d6,1.05);sun.position.set(130,170,90);
+if(!small){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);var sc=sun.shadow.camera;sc.left=-150;sc.right=150;sc.top=150;sc.bottom=-150;sc.near=10;sc.far=500;sun.shadow.bias=-0.0006}
+scene.add(sun);
+
+/* terrain */
+var C={hill:new THREE.Color(0x7dbd57),house:new THREE.Color(0x88c56c),comm:new THREE.Color(0xc9c4b4),ind:new THREE.Color(0x9a9fa5),
+  forest:new THREE.Color(0x2e7a45),sand:new THREE.Color(0xf1dfa8),road:new THREE.Color(0x4b4f55),floorA:new THREE.Color(0xe9d79c),floorB:new THREE.Color(0x1d5a73)};
+var tg=new THREE.PlaneGeometry(300,300,200,200);tg.rotateX(-Math.PI/2);
+(function(){
+  var p=tg.attributes.position,cols=new Float32Array(p.count*3),c=new THREE.Color();
+  for(var i=0;i<p.count;i++){
+    var x=p.getX(i),z=p.getZ(i),h=heightAt(x,z),q=toQ(x,z);p.setY(i,h);
+    c.copy(C.hill);
+    c.lerp(C.house,sm(20,24,q));c.lerp(C.comm,sm(40.5,43.5,q));c.lerp(C.ind,sm(58.5,61.5,q));c.lerp(C.forest,sm(74.5,77.5,q));c.lerp(C.sand,sm(89,92,q));
+    if(q>99){c.lerp(C.floorA,sm(99,102,q));c.lerp(C.floorB,Math.min(1,Math.max(0,-h/9)))}
+    if(nearRoad(x,z,1.3)&&q>11&&q<93)c.copy(C.road);
+    var b=1+0.07*Math.sin(x*1.7)*Math.sin(z*1.3);
+    cols[i*3]=c.r*b;cols[i*3+1]=c.g*b;cols[i*3+2]=c.b*b;
+  }
+  tg.setAttribute('color',new THREE.BufferAttribute(cols,3));tg.computeVertexNormals();
+})();
+var terrain=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0}));
+terrain.receiveShadow=true;scene.add(terrain);
+
+/* sea */
+var sg=new THREE.PlaneGeometry(1600,1600,90,90);sg.rotateX(-Math.PI/2);
+var sea=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0x2a9bbf,roughness:.3,metalness:.05,transparent:true,opacity:.82,depthWrite:false}));
+sea.position.y=0;scene.add(sea);
+var sx=[],sz=[];(function(){var p=sg.attributes.position;for(var i=0;i<p.count;i++){sx.push(p.getX(i));sz.push(p.getZ(i))}})();
+
+/* helpers */
+var dummy=new THREE.Object3D(),tmpC=new THREE.Color();
+function inst(geo,mat,n,shadow){var m=new THREE.InstancedMesh(geo,mat,n);m.castShadow=!!shadow&&!small;m.receiveShadow=!small;scene.add(m);return m}
+function pick(a){return a[Math.floor(R()*a.length)]}
+function rows(qs,spacing,skipRoad,cb){
+  qs.forEach(function(q,ri){
+    var n=Math.floor(TAU*q/spacing);
+    for(var i=0;i<n;i++){
+      var th=(i+(ri%2)*.5)/n*TAU,p=toXZ(q,th);
+      if(nearRoad(p[0],p[1],skipRoad))continue;
+      cb(p[0],p[1],th,q);
+    }
+  });
+}
+
+/* palace */
+var palace=new THREE.Group(),flag;
+(function(){
+  var top=24,mat=function(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.8:r,metalness:m||0})};
+  function add(g,m,x,y,z,sh){var o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!small;o.receiveShadow=!small;palace.add(o);return o}
+  var cream=mat(0xf6efe0),gold=mat(0xe0b13a,.35,.5),stone=mat(0xe3dcc6),maroon=mat(0x8a2f2a);
+  add(new THREE.CylinderGeometry(10,12.8,3.2,40),stone,0,top-1.3,0);
+  add(new THREE.BoxGeometry(10,5,7.5),cream,0,top+2.8,-.5);
+  add(new THREE.BoxGeometry(10.8,.5,8.3),gold,0,top+5.5,-.5);
+  add(new THREE.BoxGeometry(10.6,.5,2.2),stone,0,top+.5,3.8);
+  for(var i=-3;i<=3;i++)add(new THREE.CylinderGeometry(.3,.3,4.2,10),cream,i*1.5,top+2.5,3.7);
+  add(new THREE.BoxGeometry(11,.4,2.6),cream,0,top+4.8,3.8);
+  add(new THREE.CylinderGeometry(2.8,2.8,3.6,24),cream,0,top+7.6,-.5);
+  var dome=add(new THREE.SphereGeometry(3,28,14,0,TAU,0,Math.PI/2),gold,0,top+9.4,-.5);
+  add(new THREE.CylinderGeometry(.12,.12,2.6,6),gold,0,top+13.3,-.5);
+  var pole=add(new THREE.CylinderGeometry(.08,.08,5.5,6),mat(0xdddddd),0,top+15.5,-.5);
+  flag=new THREE.Group();flag.position.set(0,top+17.2,-.5);
+  var fa=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.6),new THREE.MeshStandardMaterial({color:0x1f6fb5,side:THREE.DoubleSide}));fa.position.set(1.3,0,0);
+  var fb=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.5),new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide}));fb.position.set(1.3,0,.01);
+  flag.add(fa);flag.add(fb);palace.add(flag);
+  [[-6.6,-4.8],[6.6,-4.8],[-6.6,3.2],[6.6,3.2]].forEach(function(p){
+    add(new THREE.CylinderGeometry(1.2,1.4,9.5,16),cream,p[0],top+3.6,p[1]);
+    add(new THREE.ConeGeometry(1.7,2.8,16),maroon,p[0],top+9.7,p[1]);
+  });
+  scene.add(palace);
+})();
+
+/* houses */
+(function(){
+  var list=[];rows([30,34,38],4.7,3.4,function(x,z,th){list.push([x,z,th])});
+  var body=new THREE.BoxGeometry(2.7,1.9,2.7);body.translate(0,.95,0);
+  var roof=new THREE.ConeGeometry(2.2,1.4,4);roof.rotateY(Math.PI/4);roof.translate(0,2.6,0);
+  var bm=inst(body,new THREE.MeshStandardMaterial({roughness:.85}),list.length,true);
+  var rm=inst(roof,new THREE.MeshStandardMaterial({roughness:.8}),list.length,true);
+  var wall=[0xf2e6d0,0xf0c9a8,0xe8d9b0,0xdcb8a0,0xf5f0e6,0xc9d8e8],rf=[0xb5523b,0x8a3a2a,0x3b5d7a,0xa0452f];
+  list.forEach(function(a,i){
+    dummy.position.set(a[0],heightAt(a[0],a[1])-.1,a[1]);dummy.rotation.set(0,-a[2]+Math.PI/2,0);dummy.scale.set(1,.85+R()*.5,1);dummy.updateMatrix();
+    bm.setMatrixAt(i,dummy.matrix);rm.setMatrixAt(i,dummy.matrix);
+    bm.setColorAt(i,tmpC.set(pick(wall)));rm.setColorAt(i,tmpC.set(pick(rf)));
+  });
+})();
+
+/* commercial area */
+(function(){
+  var list=[];rows([47,52,57],6.4,3.6,function(x,z,th){list.push([x,z,th])});
+  var g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);
+  var m=inst(g,new THREE.MeshStandardMaterial({roughness:.45,metalness:.15}),list.length,true);
+  var cl=[0x7fa7c9,0x9fb8c8,0xc9b79c,0xb0b8c0,0x8c9fb3,0xd6a98a];
+  list.forEach(function(a,i){
+    var h=3+R()*5.5+(a[0]*0)+(R()>.9?4:0);
+    dummy.position.set(a[0],heightAt(a[0],a[1])-.2,a[1]);dummy.rotation.set(0,-a[2]+Math.PI/2,0);dummy.scale.set(4+R()*1.6,h,3.8+R()*1.2);dummy.updateMatrix();
+    m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tmpC.set(pick(cl)));
+  });
+})();
+
+/* industries */
+var puffs=[];
+(function(){
+  var list=[];rows([64,69,74],9.5,4,function(x,z,th){list.push([x,z,th])});
+  var g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);
+  var m=inst(g,new THREE.MeshStandardMaterial({roughness:.7,metalness:.2}),list.length,true);
+  var cg=new THREE.CylinderGeometry(.55,.75,6,10);cg.translate(0,3,0);
+  var chim=[];
+  var gm=[0x8a9097,0xa1a7ad,0x7c838a,0xb5a58f];
+  list.forEach(function(a,i){
+    var y=heightAt(a[0],a[1])-.2;
+    dummy.position.set(a[0],y,a[1]);dummy.rotation.set(0,-a[2]+Math.PI/2,0);dummy.scale.set(7,3.2+R()*1.4,5);dummy.updateMatrix();
+    m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tmpC.set(pick(gm)));
+    if(i%3===0)chim.push([a[0]+Math.cos(a[2]+1.57)*1.6,y+3.4,a[1]+Math.sin(a[2]+1.57)*1.6]);
+  });
+  var cm=inst(cg,new THREE.MeshStandardMaterial({color:0x8c4a3a,roughness:.8}),chim.length,true);
+  chim.forEach(function(c,i){dummy.position.set(c[0],c[1],c[2]);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();cm.setMatrixAt(i,dummy.matrix)});
+  var pm=new THREE.MeshStandardMaterial({color:0xdadde0,transparent:true,opacity:.55,roughness:1,depthWrite:false}),pg=new THREE.SphereGeometry(.8,8,6);
+  chim.forEach(function(c,i){if(i%2)return;for(var k=0;k<3;k++){var s=new THREE.Mesh(pg,pm);scene.add(s);puffs.push({m:s,x:c[0],y:c[1]+6,z:c[2],o:k/3+R()*.1})}});
+})();
+
+/* forest */
+(function(){
+  var N=small?650:1100,pts=[],tries=0;
+  while(pts.length<N&&tries<6000){tries++;
+    var q=77+R()*14,th=R()*TAU,p=toXZ(q,th);
+    if(nearRoad(p[0],p[1],2.6))continue;
+    pts.push([p[0],p[1],.8+R()*.9,R()]);
+  }
+  var tr=new THREE.CylinderGeometry(.25,.35,1.8,5);tr.translate(0,.9,0);
+  var c1=new THREE.ConeGeometry(1.7,3.4,7);c1.translate(0,3.2,0);
+  var c2=new THREE.ConeGeometry(1.2,2.6,7);c2.translate(0,5,0);
+  var a=inst(tr,new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:1}),pts.length,true);
+  var b=inst(c1,new THREE.MeshStandardMaterial({roughness:.9}),pts.length,true);
+  var c=inst(c2,new THREE.MeshStandardMaterial({roughness:.9}),pts.length,true);
+  pts.forEach(function(t,i){
+    dummy.position.set(t[0],heightAt(t[0],t[1])-.1,t[1]);dummy.rotation.set(0,t[3]*6,0);dummy.scale.set(t[2],t[2],t[2]);dummy.updateMatrix();
+    a.setMatrixAt(i,dummy.matrix);b.setMatrixAt(i,dummy.matrix);c.setMatrixAt(i,dummy.matrix);
+    tmpC.setHSL(.33+t[3]*.05,.5,.2+t[3]*.1);b.setColorAt(i,tmpC);c.setColorAt(i,tmpC);
+  });
+})();
+
+/* beach: palms, pier, lighthouse, turbines, boats */
+var turbines=[],boats=[];
+(function(){
+  var pl=[],i;
+  for(i=0;i<26;i++){var q=92.5+R()*4,th=R()*TAU,p=toXZ(q,th);if(nearRoad(p[0],p[1],3))continue;pl.push([p[0],p[1],R()])}
+  var tg2=new THREE.CylinderGeometry(.15,.25,4.6,6);tg2.translate(0,2.3,0);
+  var cg=new THREE.SphereGeometry(1.7,10,6);cg.scale(1,.3,1);cg.translate(0,4.7,0);
+  var tm=inst(tg2,new THREE.MeshStandardMaterial({color:0x8b6a45}),pl.length,true),cm=inst(cg,new THREE.MeshStandardMaterial({color:0x3fa05a}),pl.length,true);
+  pl.forEach(function(t,k){dummy.position.set(t[0],heightAt(t[0],t[1])-.1,t[1]);dummy.rotation.set(0,t[2]*6,(t[2]-.5)*.2);dummy.scale.set(1,1,1);dummy.updateMatrix();tm.setMatrixAt(k,dummy.matrix);cm.setMatrixAt(k,dummy.matrix)});
+
+  /* turbines */
+  var white=new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:.5});
+  for(i=0;i<7;i++){
+    var th=i/7*TAU+.35,p=toXZ(95.5,th),y=heightAt(p[0],p[1]);
+    var grp=new THREE.Group();grp.position.set(p[0],y,p[1]);grp.rotation.y=-th;
+    var tw=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,17,10),white);tw.position.y=8.5;tw.castShadow=!small;grp.add(tw);
+    var na=new THREE.Mesh(new THREE.BoxGeometry(2.4,1,1),white);na.position.set(.5,17.2,0);grp.add(na);
+    var rotor=new THREE.Group();rotor.position.set(1.8,17.2,0);
+    for(var b=0;b<3;b++){var bl=new THREE.Mesh(new THREE.BoxGeometry(.15,7.5,.7),white);bl.geometry.translate(0,3.9,0);var h=new THREE.Group();h.rotation.x=b*TAU/3;h.add(bl);rotor.add(h)}
+    var hub=new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),white);rotor.add(hub);
+    grp.add(rotor);scene.add(grp);turbines.push(rotor);
+  }
+  /* lighthouse */
+  (function(){
+    var th=3.5,p=toXZ(95,th),y=heightAt(p[0],p[1]),g=new THREE.Group();g.position.set(p[0],y,p[1]);
+    var red=new THREE.MeshStandardMaterial({color:0xc8402f}),wh=new THREE.MeshStandardMaterial({color:0xf5f2ea});
+    [[red,0],[wh,3.6],[red,7.2]].forEach(function(s){var c=new THREE.Mesh(new THREE.CylinderGeometry(1.8-s[1]*.07,2-s[1]*.07,3.6,16),s[0]);c.position.y=1.8+s[1];c.castShadow=!small;g.add(c)});
+    var lam=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.6,12),new THREE.MeshStandardMaterial({color:0xffe38a,emissive:0xffd25a,emissiveIntensity:.8}));lam.position.y=11.6;g.add(lam);
+    var roof=new THREE.Mesh(new THREE.ConeGeometry(1.5,1.6,12),red);roof.position.y=13.2;g.add(roof);scene.add(g);
+  })();
+  /* pier */
+  (function(){
+    var th=5.3,p=toXZ(104,th),g=new THREE.Group();g.position.set(p[0],.9,p[1]);g.rotation.y=-th;
+    var deck=new THREE.Mesh(new THREE.BoxGeometry(18,.4,2.6),new THREE.MeshStandardMaterial({color:0x8b6a45,roughness:1}));deck.receiveShadow=!small;g.add(deck);
+    for(var k=-8;k<=8;k+=4){[-1.1,1.1].forEach(function(s){var post=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,3,6),new THREE.MeshStandardMaterial({color:0x5a4430}));post.position.set(k,-1.2,s);g.add(post)})}
+    scene.add(g);
+  })();
+  /* boats */
+  var bc=[0xd94f3d,0x2f6fb5,0xf2b035,0x3a9d6a,0xe8e8e8,0xb04a8a];
+  for(i=0;i<6;i++){
+    var th2=i/6*TAU+.9+R()*.3,q2=110+R()*14,p2=toXZ(q2,th2),b=new THREE.Group();b.position.set(p2[0],.1,p2[1]);b.rotation.y=R()*TAU;
+    var hull=new THREE.Mesh(new THREE.BoxGeometry(4,.9,1.5),new THREE.MeshStandardMaterial({color:bc[i]}));hull.position.y=.3;hull.castShadow=!small;b.add(hull);
+    var mast=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,4,6),new THREE.MeshStandardMaterial({color:0x555555}));mast.position.y=2.6;b.add(mast);
+    var sailG=new THREE.BufferGeometry();sailG.setAttribute('position',new THREE.Float32BufferAttribute([0,.9,0, 0,4.4,0, 1.8,.9,0],3));sailG.computeVertexNormals();
+    var sail=new THREE.Mesh(sailG,new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide}));sail.position.x=.1;b.add(sail);
+    scene.add(b);boats.push({m:b,p:R()*6,y0:.1});
+  }
+})();
+
+/* clouds */
+var clouds=[];
+(function(){
+  var cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.93,flatShading:true});
+  for(var i=0;i<8;i++){
+    var g=new THREE.Group(),n=4+Math.floor(R()*3);
+    for(var k=0;k<n;k++){var s=new THREE.Mesh(new THREE.IcosahedronGeometry(6+R()*5,1),cm);s.position.set(k*7-n*3.2,R()*3,R()*6-3);s.scale.y=.6;g.add(s)}
+    var a=R()*TAU,r=130+R()*140;g.position.set(Math.cos(a)*r,70+R()*30,Math.sin(a)*r);scene.add(g);clouds.push({g:g,a:a,r:r,s:.012+R()*.01});
+  }
+})();
+
+/* labels */
+var pins=[];
+(function(){
+  var th=.85;
+  ZONES.forEach(function(z){
+    if(z.id==='all')return;
+    var p=z.id==='hill'?[0,0]:toXZ(z.q,th),y=z.id==='hill'?42:heightAt(p[0],p[1])+11;
+    var b=document.createElement('button');b.type='button';b.className='pin';b.textContent=z.name;
+    b.addEventListener('click',function(){select(z.id);fly(z.id)});stage.appendChild(b);
+    pins.push({el:b,v:new THREE.Vector3(p[0],y,p[1])});
+  });
+})();
+
+/* controls and camera flights */
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=1.45;controls.minDistance=18;controls.maxDistance=360;
+controls.autoRotate=!reduce;controls.autoRotateSpeed=.45;
+var HOME={pos:new THREE.Vector3(150,100,175),tgt:new THREE.Vector3(0,8,0)};
+camera.position.copy(HOME.pos);controls.target.copy(HOME.tgt);
+var flight=null,TH0=.85;
+function viewFor(id){
+  if(id==='all')return HOME;
+  var z=ZONES.filter(function(q){return q.id===id})[0];
+  var tp=z.q===0?[0,0]:toXZ(z.q,TH0),cp=toXZ(z.q+z.dist,TH0);
+  var ty=heightAt(tp[0],tp[1])+(id==='hill'?5:3),cy=heightAt(cp[0],cp[1])+z.ht+(id==='hill'?8:0);
+  if(id==='hill'){cp=[Math.cos(TH0)*30,Math.sin(TH0)*30];}
+  return {pos:new THREE.Vector3(cp[0],Math.max(cy,8),cp[1]),tgt:new THREE.Vector3(tp[0],ty,tp[1])};
+}
+fly=function(id){
+  var v=viewFor(id);
+  if(reduce){camera.position.copy(v.pos);controls.target.copy(v.tgt);return}
+  flight={t:0,fp:camera.position.clone(),ft:controls.target.clone(),tp:v.pos,tt:v.tgt};
+};
+controls.addEventListener('start',function(){flight=null;controls.autoRotate=false;spin.setAttribute('aria-pressed','false')});
+spin.addEventListener('click',function(){var on=spin.getAttribute('aria-pressed')!=='true';spin.setAttribute('aria-pressed',on);controls.autoRotate=on});
+if(reduce)spin.setAttribute('aria-pressed','false');
+
+/* sizing */
+function resize(){
+  var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);window.addEventListener('resize',resize);resize();
+
+/* loop */
+var clock=new THREE.Clock(),frame=0,ptmp=new THREE.Vector3();
+function tick(){
+  requestAnimationFrame(tick);
+  var dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;frame++;
+  if(flight){
+    flight.t=Math.min(1,flight.t+dt/1.6);var e=flight.t<.5?4*flight.t*flight.t*flight.t:1-Math.pow(-2*flight.t+2,3)/2;
+    camera.position.lerpVectors(flight.fp,flight.tp,e);controls.target.lerpVectors(flight.ft,flight.tt,e);
+    if(flight.t>=1)flight=null;
+  }
+  controls.update();
+  if(!reduce){
+    if(frame%2===0){
+      var p=sg.attributes.position;
+      for(var i=0;i<p.count;i++)p.setY(i,.22*Math.sin(sx[i]*.09+t*1.1)+.16*Math.sin(sz[i]*.12-t*1.4)+.08*Math.sin((sx[i]+sz[i])*.2+t*2));
+      p.needsUpdate=true;sg.computeVertexNormals();
+    }
+    turbines.forEach(function(r,i){r.rotation.x=t*(1.1+i*.03)});
+    boats.forEach(function(b){b.m.position.y=b.y0+Math.sin(t*1.2+b.p)*.18;b.m.rotation.z=Math.sin(t*.9+b.p)*.05});
+    puffs.forEach(function(s){var ph=(t*.3+s.o)%1;s.m.position.set(s.x+ph*2,s.y+ph*7,s.z);var k=.5+ph*1.8;s.m.scale.set(k,k,k)});
+    clouds.forEach(function(c){c.a+=c.s*dt;c.g.position.x=Math.cos(c.a)*c.r;c.g.position.z=Math.sin(c.a)*c.r});
+    flag.rotation.y=.3*Math.sin(t*3);
+  }
+  renderer.render(scene,camera);
+  var w=stage.clientWidth,h=stage.clientHeight;
+  pins.forEach(function(p){
+    ptmp.copy(p.v).project(camera);
+    if(ptmp.z>1){p.el.style.transform='translate(-999px,-999px)';return}
+    p.el.style.transform='translate('+((ptmp.x*.5+.5)*w)+'px,'+((-ptmp.y*.5+.5)*h)+'px) translate(-50%,-50%)';
+  });
+}
+tick();
+document.getElementById('loading').hidden=true;
+}catch(err){
+  var m=document.getElementById('loading');m.hidden=false;
+  m.textContent='The 3D view needs WebGL, which this browser could not start. The zone descriptions below still work.';
+}
+</script>
+
+</body></html>
